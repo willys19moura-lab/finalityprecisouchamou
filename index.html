@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precisou Chamou | Entrega Rápida</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#f5f7fb;color:#222}
+
+header{background:#000;color:#fff;padding:15px 25px;display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{height:40px}
+.cart-btn{background:#fff;color:#000;padding:8px 14px;border-radius:10px;cursor:pointer}
+
+.banner{background:linear-gradient(135deg,#4f7fa3,#000);color:#fff;padding:40px 20px;text-align:center}
+.banner h1{font-size:28px}
+.banner p{margin:10px 0}
+.banner button{margin-top:10px;padding:12px 20px;border:none;background:#00c853;color:#fff;border-radius:10px;cursor:pointer;font-weight:600}
+
+.section-title{font-size:22px;font-weight:700;margin:20px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px;padding:20px}
+.card{background:#fff;border-radius:15px;padding:12px;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.1)}
+.card img{height:120px}
+
+.price{color:#4f7fa3;font-weight:700;margin:5px 0}
+.buy{background:#000;color:#fff;border:none;padding:8px;border-radius:8px;cursor:pointer;width:100%;margin-top:5px}
+.whatsapp{background:#25D366;color:#fff;border:none;padding:8px;border-radius:8px;cursor:pointer;width:100%;margin-top:5px}
+
+/* PREMIUM */
+.premium-card{
+border:1px solid gold;
+box-shadow:0 0 10px rgba(255,215,0,0.3);
+}
+.premium-card .price{color:gold}
+.premium-card .buy{background:gold}
+
+/* PERSONALIZÁVEL (AZUL) */
+.custom-title{color:#4f7fa3;}
+
+.custom-section .card{
+border:1.5px solid rgba(79,127,163,0.4);
+box-shadow:0 0 10px rgba(79,127,163,0.2);
+transition:.3s;
+}
+
+.custom-section .card:hover{
+transform:scale(1.05);
+box-shadow:0 0 20px rgba(79,127,163,0.4);
+}
+
+.custom-section .buy{
+background:#4f7fa3;
+}
+
+/* CARRINHO */
+.cart-panel{position:fixed;right:-350px;top:0;width:320px;height:100%;background:#fff;padding:20px;box-shadow:-5px 0 20px rgba(0,0,0,.2);transition:.3s}
+.cart-panel.open{right:0}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">
+<img src="loading.jpeg">
+<h3>Precisou Chamou</h3>
+</div>
+<div class="cart-btn" onclick="toggleCart()">🛒 <span id="cartCount">0</span></div>
+</header>
+
+<div class="banner">
+<h1>🚚 Entrega Rápida em até 30 minutos</h1>
+<p>Água gelada direto na sua casa</p>
+<button onclick="scrollToProducts()">Comprar Agora</button>
+</div>
+
+<div class="section-title">🔥 Mais vendidos</div>
+<div class="grid" id="best"></div>
+
+<div class="section-title">💎 Linha Premium</div>
+<div class="grid" id="premium"></div>
+
+<div class="section-title">🥤 Copos Lacrados</div>
+<div class="grid" id="copos"></div>
+
+<div class="section-title">🍓 Águas Saborizadas</div>
+<div class="grid" id="sabores"></div>
+
+<!-- NOVA ABA -->
+<div class="section-title custom-title">🎨 Produto Personalizável</div>
+<div class="grid custom-section" id="custom"></div>
+
+<div class="section-title" id="produtos">🛒 Todos produtos</div>
+<div class="grid" id="catalog"></div>
+
+<div class="cart-panel" id="cartPanel">
+<h3>Carrinho</h3>
+<div id="cartItems"></div>
+<div id="total"></div>
+<button class="whatsapp" onclick="sendOrder()">Finalizar no WhatsApp</button>
+</div>
+
+<script>
+let cart=[]
+
+function toggleCart(){
+document.getElementById('cartPanel').classList.toggle('open')
+}
+
+function addCart(name,price){
+cart.push({name,price})
+updateCart()
+}
+
+function updateCart(){
+let total=0
+const el=document.getElementById('cartItems')
+el.innerHTML=''
+
+cart.forEach((p,i)=>{
+el.innerHTML+=`<div>${p.name} - R$ ${p.price}</div>`
+total+=Number(p.price)
+})
+
+document.getElementById('cartCount').innerText=cart.length
+document.getElementById('total').innerText='Total: R$ '+total.toFixed(2)
+}
+
+function sendOrder(){
+let msg='Pedido:%0A'
+cart.forEach(p=>{
+msg+=`${p.name} - R$${p.price}%0A`
+})
+window.open('https://wa.me/?text='+msg)
+}
+
+function createCard(p,type=''){
+return `
+<div class="card ${type}">
+<img src="${p.img}">
+<h4>${p.name}</h4>
+<div class="price">R$ ${p.price}</div>
+<button class="buy" onclick="addCart('${p.name}','${p.price}')">Adicionar</button>
+<button class="whatsapp" onclick="window.open('https://wa.me/?text=Quero ${p.name}')">WhatsApp</button>
+</div>`
+}
+
+/* DADOS */
+const best=[
+     {name:'Água saborizada Abacaxi com Hortelã 500ml',img:'agua.abacaxicomhortelã.png',price:'4.00',badge:'TOP'}, {name:'Água Mineral 500ml',img:'garrafa.png',price:'1.85'}, 
+{name:'Água Alcalina 1L',img:'shampoo.jpeg',price:'3.50'} ]
+
+
+const premium=[
+     {name:'Água Premium 250ml',img:'garrafapremium.png',price:'3.90'},
+    {name:'Água Premium 500ml',img:'garrafapremium.png',price:'4.90'},
+    {name:'Água Premium 1L',img:'shampoo.jpeg',price:'7.00'},
+    {name:'Água Premium 2L',img:'galão2.png',price:'10.00'}, 
+    {name:'Água Premium 5L',img:'galão5.png',price:'18.00'},
+     {name:'Copo Premium 300ml',img:'copos_premium.png',price:'3.90'} 
+    ]
+
+const copos=[ 
+    {name:'Copo Água Mineral 300ml',img:'copos.png',price:'1.50'},
+     {name:'Copo Água Alcalina 300ml',img:'copos.png',price:'1.90'},
+      {name:'Copo Água com gás 300ml',img:'copos.png',price:'2.00'},
+       {name:'Copo Premium 300ml',img:'copos_premium.png',price:'3.90'} 
+    ]
+
+const sabores=[ {name:'Morango 500ml',img:'agua.morango.png',price:'4.00'},
+ {name:'Limão 500ml',img:'agua.limão.png',price:'4.00'},
+  {name:'Laranja 500ml',img:'agua.laranja.png',price:'4.00'},
+   {name:'Maracujá 500ml',img:'agua.maracuja.png',price:'4.00'}, 
+   {name:'Frutas Vermelhas 500ml',img:'agua.frutasvermelhas.png',price:'4.00'}
+ ]
+
+
+/* NOVA ABA */
+const custom=[
+{name:'Copo Personalizado 200ml',img:'copologo.png',price:'4.50'},
+{name:'Copo Personalizado 350ml',img:'copologo.png',price:'4.70'},
+{name:'Garrafa Personalizada 500ml',img:'garrafalogo.png',price:'4.90'},
+{name:'Garrafa Personalizada 750ml',img:'garrafalogo.png',price:'5.90'}
+]
+
+const all=[...best,...premium,...copos,...sabores,...custom]
+
+/* RENDER */
+document.getElementById('best').innerHTML=best.map(createCard).join('')
+document.getElementById('premium').innerHTML=premium.map(p=>createCard(p,'premium-card')).join('')
+document.getElementById('copos').innerHTML=copos.map(createCard).join('')
+document.getElementById('sabores').innerHTML=sabores.map(createCard).join('')
+document.getElementById('custom').innerHTML=custom.map(createCard).join('')
+document.getElementById('catalog').innerHTML=all.map(createCard).join('')
+
+function scrollToProducts(){
+document.getElementById('produtos').scrollIntoView({behavior:'smooth'})
+}
+</script>
+
+</body>
+</html>
+```
